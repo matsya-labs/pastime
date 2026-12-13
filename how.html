@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9fafb" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+<meta name="description" content="How a small offline web app like Spends, Lists, Notes or Pastime works, in simple terms.">
+<link rel="stylesheet" href="matsya.css">
+<link rel="stylesheet" href="app.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>How this app works · Pastime</title>
+<style>
+.how{--maxw:760px}
+.how h2{font-size:21px;margin:34px 0 6px;letter-spacing:-.01em}
+.how h2 .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font-size:14px;margin-right:8px;vertical-align:2px}
+.how p{line-height:1.55;margin:8px 0}
+.how .sub{color:var(--ink2);margin-top:0}
+.hero{margin:18px 0 6px}
+.hero h1{font-size:27px;line-height:1.15;margin:6px 0 8px;letter-spacing:-.02em}
+.hero p{color:var(--ink2);font-size:16px}
+.chips2{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--ring);background:var(--surface);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:600}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ink2);flex:none}
+.dot.ok{background:var(--ml-success-solid)}
+.dot.warn{background:var(--ml-warn-solid)}
+.tip{background:var(--wash);border-radius:14px;padding:12px 14px;font-size:14.5px;margin:12px 0}
+.tip b{color:var(--accent)}
+/* file tree */
+.files{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.files li{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:11px 13px}
+.fi{flex:none;width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:19px;background:var(--track)}
+.files b{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px}
+.files small{display:block;color:var(--ink2);font-size:13.5px;margin-top:2px;line-height:1.4}
+.files .size{margin-left:auto;flex:none;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums;padding-top:2px}
+/* building blocks */
+.blocks{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.blk{border:1px solid var(--ring);background:var(--surface);border-radius:14px;padding:12px;text-align:left;min-height:76px;display:flex;flex-direction:column;gap:4px}
+.blk .e{font-size:22px}
+.blk b{font-size:15px}
+.blk small{color:var(--ink2);font-size:12.5px}
+.blk[aria-pressed="true"]{border-color:var(--accent);background:var(--wash);box-shadow:inset 0 0 0 1px var(--accent)}
+.blkinfo{background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:14px 16px;margin:4px 0 12px}
+.blkinfo h3{margin:0 0 4px;font-size:17px}
+.blkinfo .like{color:var(--accent);font-weight:650;font-size:14px;margin:0 0 6px}
+pre.code{background:var(--track);border-radius:10px;padding:10px 12px;overflow:auto;font-size:12.5px;line-height:1.45;margin:10px 0 2px;white-space:pre}
+pre.code .c{color:var(--ink2)}
+/* journey diagram */
+.map{position:relative;border:1px solid var(--ring);background:var(--surface);border-radius:18px;padding:14px;margin:12px 0}
+.phone{border:2px solid var(--line);border-radius:22px;padding:12px 10px 10px;position:relative}
+.phone>.lbl,.outside>.lbl{position:absolute;top:-10px;left:14px;background:var(--surface);padding:0 6px;font-size:11.5px;font-weight:700;color:var(--ink2);text-transform:uppercase;letter-spacing:.05em}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+.node{border:1.5px solid var(--line);border-radius:12px;padding:9px 10px;font-size:13px;background:var(--page);transition:background .25s,border-color .25s,box-shadow .25s,transform .25s;display:flex;gap:8px;align-items:center;min-height:48px}
+.node .e{font-size:18px;flex:none}
+.node b{display:block;font-size:13.5px}
+.node small{color:var(--ink2);font-size:11.5px;line-height:1.25;display:block}
+.node.lit{border-color:var(--accent);background:var(--wash);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent);transform:scale(1.02)}
+.node.wide{grid-column:1/-1}
+.outside{border:2px dashed var(--line);border-radius:18px;padding:12px 10px 10px;margin-top:16px;position:relative}
+.stepbar{display:flex;align-items:center;gap:8px;margin-top:12px}
+.stepbar .count{font-size:13px;color:var(--ink2);font-weight:600;min-width:46px;text-align:center;font-variant-numeric:tabular-nums}
+.caption{min-height:72px;background:var(--wash);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14.5px;line-height:1.45}
+.caption b{color:var(--accent)}
+/* sync demo */
+.sync{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.dev{background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:10px}
+.dev h3{margin:0 0 6px;font-size:14px;display:flex;align-items:center;gap:6px}
+.ent{list-style:none;padding:0;margin:0;display:grid;gap:5px}
+.ent li{display:flex;justify-content:space-between;gap:6px;background:var(--page);border-radius:9px;padding:6px 8px;font-size:13px;transition:background .4s}
+.ent li.gone{text-decoration:line-through;color:var(--ink2);opacity:.7}
+.ent li.new{background:color-mix(in srgb,var(--ml-success-solid) 22%,transparent)}
+.ent li small{color:var(--ink2);font-size:11px;font-variant-numeric:tabular-nums}
+.ent .amt{font-weight:650;font-variant-numeric:tabular-nums}
+.devbtns{display:grid;gap:5px;margin-top:8px}
+.devbtns .mini{width:100%;text-align:left}
+.cloud{grid-column:1/-1;border:2px dashed var(--line);border-radius:16px;padding:10px 12px;font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cloud .fname{font-family:ui-monospace,monospace;background:var(--track);border-radius:8px;padding:4px 8px;font-size:12px}
+.log{font-size:13.5px;color:var(--ink2);min-height:20px;margin:6px 0}
+/* crypto demo */
+.lockbox{background:var(--surface);border:1px solid var(--ring);border-radius:16px;padding:14px;margin:12px 0}
+.lockbox .inp{min-height:44px}
+.flow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0;font-size:13px}
+.flow span{background:var(--track);border-radius:8px;padding:5px 8px;font-weight:600}
+.flow i{font-style:normal;color:var(--ink2)}
+.out{font-family:ui-monospace,monospace;font-size:12px;word-break:break-all;background:var(--track);border-radius:10px;padding:10px;min-height:44px;margin:8px 0}
+/* compare bars */
+.bars{display:grid;gap:8px;margin:12px 0}
+.bar{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:center;font-size:13.5px}
+.bar .track{background:var(--track);border-radius:8px;height:22px;position:relative;overflow:hidden}
+.bar .fill{display:block;height:100%;background:var(--accent);border-radius:8px;min-width:3px}
+.bar .fill.alt{background:var(--ink2)}
+.bar .v{position:absolute;right:8px;top:2px;font-size:12px;font-weight:650;color:var(--ink)}
+.limits{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+.limits li{background:var(--surface);border:1px solid var(--ring);border-radius:14px;padding:10px 13px;font-size:14.5px;line-height:1.45}
+.limits b{display:block}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner titlebar">
+    <a id="back" class="iconbtn" href="./" aria-label="Back to the games">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+    </a>
+    <h1>How this app works</h1>
+  </div>
+</header>
+
+<main class="wrap how">
+
+<section class="hero">
+  <h1>One folder of files becomes an app.</h1>
+  <p>Spends, Lists, Notes and this Pastime app are each just a few files: a page, some code and a picture for the icon. No server runs anywhere. Your phone's Chrome does all the work.</p>
+  <div class="chips2" id="live">
+    <span class="chip"><span class="dot" id="netDot"></span><span id="net">…</span></span>
+    <span class="chip"><span class="dot" id="swDot"></span><span id="sw">…</span></span>
+    <span class="chip"><span class="dot ok"></span><span id="cache">…</span></span>
+  </div>
+  <div class="tip"><b>Try it:</b> turn on airplane mode, close the app and open it again. Everything still works, because the phone keeps its own copy of every file.</div>
+</section>
+
+<h2><span class="num">1</span>The whole app is a folder</h2>
+<p class="sub">These are the real files of this app, as your phone keeps them right now.</p>
+<ul class="files" id="files"></ul>
+<p>Spends is even simpler: its page, design and code all sit in <b>one file</b>, <code>index.html</code>, about 1,500 lines (104 KB). With its icons, the whole of Spends is about <b>150 KB</b>, smaller than one photo from your camera.</p>
+
+<h2><span class="num">2</span>The building blocks</h2>
+<p class="sub">Tap a block. Each one is something Chrome already has built in; the app only uses it.</p>
+<div class="blocks" id="blocks"></div>
+<div class="blkinfo" id="blkinfo" aria-live="polite"></div>
+
+<h2><span class="num">3</span>What happens when you open Spends</h2>
+<p class="sub">Step through it. The lit boxes are the parts at work.</p>
+<div class="map" id="map">
+  <div class="phone"><span class="lbl">Your Pixel</span>
+    <div class="row3">
+      <div class="node" data-n="icon"><span class="e">👆</span><span><b>Home-screen icon</b><small>from the manifest</small></span></div>
+      <div class="node" data-n="window"><span class="e">🪟</span><span><b>App window</b><small>Chrome, without the address bar</small></span></div>
+      <div class="node" data-n="sw"><span class="e">🧑‍💼</span><span><b>Service worker</b><small>the offline keeper</small></span></div>
+      <div class="node" data-n="cache"><span class="e">🗂️</span><span><b>Saved files</b><small>a copy of the app</small></span></div>
+      <div class="node" data-n="code"><span class="e">⚙️</span><span><b>App code</b><small>index.html runs</small></span></div>
+      <div class="node" data-n="db"><span class="e">🗄️</span><span><b>IndexedDB</b><small>your spends</small></span></div>
+      <div class="node wide" data-n="folder"><span class="e">📁</span><span><b>Cloud folder on the phone</b><small>kept in step by a cloud app such as Mega</small></span></div>
+    </div>
+  </div>
+  <div class="outside"><span class="lbl">Internet (only when there is signal)</span>
+    <div class="row3">
+      <div class="node" data-n="mega"><span class="e">☁️</span><span><b>Mega</b><small>copies files between devices</small></span></div>
+      <div class="node" data-n="laptop"><span class="e">💻</span><span><b>Laptop</b><small>same app, own file</small></span></div>
+      <div class="node wide" data-n="pages"><span class="e">🌐</span><span><b>GitHub Pages</b><small>hands out the app files: at install and for updates, never your data</small></span></div>
+    </div>
+  </div>
+  <div class="caption" id="caption"></div>
+  <div class="stepbar">
+    <button class="btn" type="button" id="prev" aria-label="Previous step">‹ Back</button>
+    <span class="count" id="count"></span>
+    <button class="btn primary" type="button" id="next">Next ›</button>
+    <span class="spacer" style="flex:1"></span>
+    <button class="btn" type="button" id="play">▶ Play</button>
+  </div>
+</div>
+
+<h2><span class="num">4</span>Sync without a server</h2>
+<p class="sub">Each device writes only <b>its own file</b> into the cloud folder and reads everyone else's. Play with it.</p>
+<div class="sync" id="sync">
+  <div class="dev"><h3>📱 Pixel</h3><ul class="ent" id="entP"></ul>
+    <div class="devbtns">
+      <button class="mini" type="button" data-act="addP">+ Coffee €3</button>
+      <button class="mini" type="button" data-act="delP">Delete Groceries</button>
+    </div></div>
+  <div class="dev"><h3>💻 Laptop</h3><ul class="ent" id="entL"></ul>
+    <div class="devbtns">
+      <button class="mini" type="button" data-act="editL">Rent → €950</button>
+      <button class="mini" type="button" data-act="editLg">Groceries → €64</button>
+    </div></div>
+  <div class="cloud"><b>☁️ Cloud folder:</b><span class="fname" id="fP">spends-pixel.json</span><span class="fname" id="fL">spends-laptop.json</span></div>
+</div>
+<div class="stepbar"><button class="btn primary" type="button" id="doSync">⇄ Sync both</button><button class="btn" type="button" id="resetSync">Reset</button></div>
+<p class="log" id="syncLog"></p>
+<div class="tip"><b>The two rules:</b> every spend has its own id and the time of its last change, so for each id <b>the newer change wins</b>. A delete is not wiped out but kept as a small <b>"deleted" note</b> (a tombstone), so the other device learns about it instead of bringing the spend back.</div>
+
+<h2><span class="num">5</span>The locked box</h2>
+<p class="sub">Before Spends or Notes writes its file to the cloud folder, it locks it with your passphrase. This demo uses the same code.</p>
+<div class="lockbox">
+  <div class="field"><label class="flabel" for="secret">Something private</label><input class="inp" id="secret" value="Groceries €42, Rent €900"></div>
+  <div class="field"><label class="flabel" for="pass">Passphrase</label><input class="inp" id="pass" value="blue tiger river lamp" autocomplete="off"></div>
+  <div class="flow"><span>passphrase</span><i>→ 600,000 rounds of PBKDF2 →</i><span>key</span><i>→ AES-256 →</i><span>scrambled file</span></div>
+  <button class="btn primary" type="button" id="lock">🔒 Lock it</button>
+  <div class="out" id="locked">The locked text appears here.</div>
+  <p class="hint" id="lockTime"></p>
+  <div class="field"><label class="flabel" for="pass2">Try to open it with a passphrase</label><div class="row2"><input class="inp" id="pass2" placeholder="type a passphrase" autocomplete="off"><button class="btn" type="button" id="unlock">Open</button></div></div>
+  <div class="out" id="opened">…</div>
+</div>
+<p>The pause when you lock or open is on purpose: 600,000 rounds make every guess slow, so nobody can try millions of passphrases. <b>Mega sees only the scrambled text.</b> The fingerprint lock on Spends and Notes is different: it is a door in front of the app, not a lock on the data.</p>
+
+<h2><span class="num">6</span>How an update reaches your phone</h2>
+<ol class="limits" style="counter-reset:none">
+  <li><b>1. A new version is published.</b> <code>publish.sh</code> copies the files to GitHub, and GitHub Pages serves them.</li>
+  <li><b>2. Your phone opens the app from its own copy,</b> fast and offline, and quietly asks GitHub in the background whether anything changed.</li>
+  <li><b>3. Chrome sees a new service worker</b> (its version number changed) and downloads the new files next to the old ones.</li>
+  <li><b>4. The next time you open the app,</b> the new version runs. Your data stays where it is: in IndexedDB on the phone, not in the files.</li>
+</ol>
+<p>That's why every release bumps the version number in two places: if <code>sw.js</code> doesn't change, the phone keeps the old copy.</p>
+
+<h2><span class="num">7</span>Why it can be so small</h2>
+<div class="bars" id="bars"></div>
+<p>A store app brings its own engine, libraries and screens for every kind of phone. These apps borrow all of that from Chrome, which is already on your phone: a database, a lock and key maker, file access, the fingerprint check and the offline cache. And there is no server to pay for or keep safe.</p>
+
+<h2><span class="num">8</span>What it can't do</h2>
+<ul class="limits">
+  <li><b>No reliable reminders.</b> Android may hold back notifications from web apps, so nothing that has to ring on time.</li>
+  <li><b>Data lives under the web address.</b> Clearing Chrome's site data, or moving the app to another address, starts empty. The cloud folder is the backup.</li>
+  <li><b>One person.</b> No shared lists with others; that would need a server.</li>
+  <li><b>iPhones are stricter.</b> Safari has no folder access, so sync falls back to sharing a file by hand.</li>
+</ul>
+<p class="foot"><a href="./">← Back to the games</a></p>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script type="module" src="how.js"></script>
+</body>
+</html>
