@@ -1,23 +1,32 @@
 // Pastime shell: the game menu, routing, the dialog, the toast and the small API every game gets.
 // Games live in games/<id>.js and export mount(root, api); see README.md "Game contract".
-const APP_VERSION = '1.0.1';
+const APP_VERSION = '2.0.0';
 const NS = 'pastime';
 
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
-// slot = Matsya category colour (--ml-cat-N) of the game's tile.
+// slot = Matsya category colour (--ml-cat-N) of the game's tile. group: 'solo' or 'two' (menu section).
 export const GAMES = [
-  {id: 'solitaire', title: 'Solitaire', blurb: 'Classic patience. Tap a card and it jumps to the best spot.', slot: 1,
-    glyph: svg('<rect x="4" y="3" width="11" height="15" rx="2"/><path d="M9 21h9a2 2 0 0 0 2-2V8"/><path d="M9.5 8.2c-1-1.2-2.8-.4-2.4 1 .3 1.1 2.4 2.6 2.4 2.6s2.1-1.5 2.4-2.6c.4-1.4-1.4-2.2-2.4-1z"/>')},
-  {id: 'sudoku', title: 'Sudoku', blurb: 'Fill the grid with 1 to 9. Four levels, pencil marks, hints.', slot: 3,
+  {id: 'sudoku', group: 'solo', title: 'Sudoku', blurb: 'Fill the grid with 1 to 9. Four levels, pencil marks, hints.', slot: 3,
     glyph: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>')},
-  {id: 'mines', title: 'Mines', blurb: 'Clear the field by logic. The first tap is always safe.', slot: 5,
+  {id: 'mines', group: 'solo', title: 'Mines', blurb: 'Clear the field by logic. The first tap is always safe.', slot: 5,
     glyph: svg('<circle cx="12" cy="13" r="6"/><path d="M12 3v4M12 19v2M4 13H2M22 13h-2M6.3 7.3 5 6M17.7 7.3 19 6"/><circle cx="10" cy="11" r="1.2" fill="currentColor" stroke="none"/>')},
-  {id: 'four', title: 'Four in a Row', blurb: 'Drop discs, line up four. Against the phone or a visitor.', slot: 7,
-    glyph: svg('<rect x="3" y="4" width="18" height="15" rx="2"/><circle cx="8" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="16" cy="9" r="1.6"/><circle cx="8" cy="14" r="1.6" fill="currentColor"/><circle cx="12" cy="14" r="1.6" fill="currentColor"/><circle cx="16" cy="14" r="1.6"/><path d="M6 19v2M18 19v2"/>')},
-  {id: 'pairs', title: 'Pairs', blurb: 'Turn two cards, find the matches. Calm and quick.', slot: 9,
+  {id: 'slide', group: 'solo', title: 'Sliding Tiles', blurb: 'Slide the numbers back into order. Three sizes.', slot: 1,
+    glyph: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="6" y="6" width="5" height="5" rx="1"/><rect x="13" y="6" width="5" height="5" rx="1"/><rect x="6" y="13" width="5" height="5" rx="1"/>')},
+  {id: 'code', group: 'solo', title: 'Code Breaker', blurb: 'Find the hidden colour code. Each guess tells you how close you are.', slot: 8,
+    glyph: svg('<circle cx="5.5" cy="9" r="2.6"/><circle cx="12" cy="9" r="2.6" fill="currentColor"/><circle cx="18.5" cy="9" r="2.6"/><circle cx="9" cy="17" r="1.6" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="1.4"/>')},
+  {id: 'lights', group: 'solo', title: 'Lights', blurb: 'A tap flips a light and its neighbours. Turn them all off.', slot: 4,
+    glyph: svg('<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>')},
+  {id: 'pairs', group: 'solo', title: 'Pairs', blurb: 'Turn two cards, find the matches. Solo or with a visitor.', slot: 9,
     glyph: svg('<rect x="3" y="5" width="8" height="12" rx="2"/><rect x="13" y="7" width="8" height="12" rx="2"/><path d="M7 9.5l1.2 1.5L7 12.5 5.8 11z"/><path d="M17 11.5l1.2 1.5-1.2 1.5-1.2-1.5z"/>')},
+  {id: 'reversi', group: 'two', title: 'Reversi', blurb: 'Surround discs to flip them. Against the phone or a visitor.', slot: 6,
+    glyph: svg('<circle cx="7" cy="7" r="3.3"/><circle cx="17" cy="7" r="3.3" fill="currentColor"/><circle cx="7" cy="17" r="3.3" fill="currentColor"/><circle cx="17" cy="17" r="3.3"/>')},
+  {id: 'boxes', group: 'two', title: 'Dots and Boxes', blurb: 'Draw lines, close boxes, take another turn.', slot: 7,
+    glyph: svg('<path d="M5 5h7v7H5z" fill="currentColor" fill-opacity=".35"/><path d="M12 5h7M19 5v7"/><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="1.6"/><circle cx="12" cy="5" r="1.6"/><circle cx="19" cy="5" r="1.6"/><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/><circle cx="5" cy="19" r="1.6"/><circle cx="12" cy="19" r="1.6"/><circle cx="19" cy="19" r="1.6"/></g>')},
+  {id: 'xo', group: 'two', title: 'Tic-tac-toe', blurb: 'Three in a row on a small grid. Quick, for a visit.', slot: 10,
+    glyph: svg('<path d="M4 4l7 7M11 4l-7 7"/><circle cx="16.5" cy="16.5" r="4"/>')},
 ];
+const GROUPS = [['solo', 'On your own'], ['two', 'Against the phone or a visitor']];
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
@@ -121,7 +130,7 @@ function makeApi(game, root) {
 let current = null; // {id, inst}
 
 function renderHome() {
-  const tiles = GAMES.map((g) => {
+  const tile = (g) => {
     const st = load(g.id, 'stats');
     const resume = load(g.id, 'game') != null;
     const line = st && st.played ? `Won ${st.won} of ${st.played}` : 'New';
@@ -130,14 +139,11 @@ function renderHome() {
       <span class="tile-tx"><b>${esc(g.title)}</b><small>${esc(g.blurb)}</small>
       <span class="tile-meta">${resume ? '<span class="pill">Resume</span>' : ''}<span>${esc(line)}</span></span></span>
     </button></li>`;
-  }).join('');
+  };
   $('#home').innerHTML = `
     <p class="lead">Small games that work without signal. Every move is saved, so you can stop any time.</p>
-    <ul class="tiles">${tiles}</ul>
-    <a class="howcard" href="how.html">
-      <span class="tile-ic">${svg('<path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/><path d="M20.2 18.2 22 20"/>')}</span>
-      <span class="tile-tx"><b>How this app works</b><small>One folder of files, no server: a visual tour of the same parts that run Spends, Lists and Notes.</small></span>
-    </a>
+    ${GROUPS.map(([gid, label]) => `<h2 class="section">${esc(label)}</h2>
+    <ul class="tiles">${GAMES.filter((g) => g.group === gid).map(tile).join('')}</ul>`).join('')}
     <p class="foot">Pastime ${APP_VERSION} · works offline · no tracking</p>`;
   $('#home').querySelectorAll('.tile').forEach((el) => { el.onclick = () => go(el.dataset.id); });
 }
@@ -200,6 +206,10 @@ $('#theme').onclick = () => {
 };
 
 /* ---------- boot ---------- */
+// 2.0.0 removed Solitaire and Four in a Row: drop their saved games and stats once.
+try {
+  for (const k of Object.keys(localStorage)) if (/^pastime:(solitaire|four):/.test(k)) localStorage.removeItem(k);
+} catch { /* storage blocked: nothing to clean */ }
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch((e) => console.warn('sw', e));
 window.__app = {version: APP_VERSION, GAMES, go, home: () => history.back(), load, save};
 // A start on #<id> (a manifest shortcut) still gets the menu underneath, so Back leads there.

@@ -1,7 +1,7 @@
 {
   "name": "Pastime – small offline games",
   "short_name": "Pastime",
-  "description": "Solitaire, sudoku, mines, four in a row and pairs. Offline, no tracking.",
+  "description": "Sudoku, mines, sliding tiles, code breaker, lights, pairs, reversi, dots and boxes, tic-tac-toe. Offline, no tracking.",
   "start_url": "./",
   "scope": "./",
   "id": "./",
@@ -16,7 +16,6 @@
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
   ],
   "shortcuts": [
-    { "name": "Solitaire", "url": "./#solitaire", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Sudoku", "url": "./#sudoku", "icons": [{ "src": "icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ]
 }

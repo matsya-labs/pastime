@@ -1,9 +1,10 @@
 // Pastime service worker: keeps a copy of every file, so the app opens without signal.
 // Bump VERSION (and APP_VERSION in shell.js) on every release, or phones keep the old build.
-const VERSION = 'pastime-v1.0.1';
-const ASSETS = ['./', './index.html', './how.html', './shell.js', './how.js', './app.css', './matsya.css',
+const VERSION = 'pastime-v2.0.0';
+const ASSETS = ['./', './index.html', './shell.js', './app.css', './matsya.css',
   './manifest.webmanifest', './sw.js', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
-  './games/solitaire.js', './games/sudoku.js', './games/mines.js', './games/four.js', './games/pairs.js'];
+  './games/sudoku.js', './games/mines.js', './games/slide.js', './games/code.js', './games/lights.js',
+  './games/pairs.js', './games/reversi.js', './games/boxes.js', './games/xo.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
