@@ -1,6 +1,6 @@
 // Pastime shell: the game menu, routing, the dialog, the toast and the small API every game gets.
 // Games live in games/<id>.js and export mount(root, api); see README.md "Game contract".
-const APP_VERSION = '1.0.0';
+const APP_VERSION = '1.0.1';
 const NS = 'pastime';
 
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
