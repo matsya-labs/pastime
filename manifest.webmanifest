@@ -1,7 +1,7 @@
 {
   "name": "Pastime – small offline games",
   "short_name": "Pastime",
-  "description": "Sudoku, mines, sliding tiles, code breaker, lights, pairs, reversi, dots and boxes, tic-tac-toe. Offline, no tracking.",
+  "description": "Bricks, lane race, sudoku, mines, sliding tiles, code breaker, lights, pairs, reversi, dots and boxes, tic-tac-toe. Offline, no tracking.",
   "start_url": "./",
   "scope": "./",
   "id": "./",

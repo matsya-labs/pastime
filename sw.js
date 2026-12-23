@@ -1,8 +1,9 @@
 // Pastime service worker: keeps a copy of every file, so the app opens without signal.
 // Bump VERSION (and APP_VERSION in shell.js) on every release, or phones keep the old build.
-const VERSION = 'pastime-v2.0.0';
-const ASSETS = ['./', './index.html', './shell.js', './app.css', './matsya.css',
+const VERSION = 'pastime-v2.1.0';
+const ASSETS = ['./', './index.html', './shell.js', './arcade.js', './app.css', './matsya.css',
   './manifest.webmanifest', './sw.js', './icon.svg', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
+  './games/bricks.js', './games/race.js',
   './games/sudoku.js', './games/mines.js', './games/slide.js', './games/code.js', './games/lights.js',
   './games/pairs.js', './games/reversi.js', './games/boxes.js', './games/xo.js'];
 

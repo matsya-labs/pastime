@@ -51,7 +51,7 @@ const CSS = `
 .pr-board.duo{--res:306px}
 .pr-board{--back:var(--accent)}
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .pr-board{--back:color-mix(in oklab,var(--accent) 78%,var(--page))}}
-:root[data-theme="dark"] .pr-board{--back:color-mix(in oklab,var(--accent) 78%,var(--page))}
+:root:is([data-theme="dark"],[data-theme="neon"]) .pr-board{--back:color-mix(in oklab,var(--accent) 78%,var(--page))}
 .pr-board.c5{gap:7px}
 .pc{position:relative;aspect-ratio:3/4;border:0;padding:0;background:none;perspective:700px;container-type:inline-size;
   -webkit-tap-highlight-color:transparent;touch-action:manipulation;border-radius:12px}

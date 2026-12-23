@@ -86,7 +86,7 @@ const CSS = `
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .lt-board{
   --lit-edge:var(--ml-amber-200);--off:color-mix(in oklab,var(--page) 60%,var(--surface));--off-edge:color-mix(in oklab,var(--ink2) 40%,var(--page));
   --glow:color-mix(in oklab,var(--ml-amber-400) 50%,transparent)}}
-:root[data-theme="dark"] .lt-board{
+:root:is([data-theme="dark"],[data-theme="neon"]) .lt-board{
   --lit-edge:var(--ml-amber-200);--off:color-mix(in oklab,var(--page) 60%,var(--surface));--off-edge:color-mix(in oklab,var(--ink2) 40%,var(--page));
   --glow:color-mix(in oklab,var(--ml-amber-400) 50%,transparent)}
 .lt-c{position:relative;min-width:0;border:2px solid var(--off-edge);border-radius:14px;background:var(--off);padding:0;

@@ -209,7 +209,7 @@ const CSS = `
   --rv-dark:var(--ml-gray-900);--rv-light:var(--ml-gray-50);--rv-mark:var(--ml-cat-8)}
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .rv{--rv-board:color-mix(in oklab,var(--ml-sky-800) 32%,var(--ml-gray-500));
   --rv-line:color-mix(in oklab,var(--rv-board) 62%,var(--ml-gray-950))}}
-:root[data-theme="dark"] .rv{--rv-board:color-mix(in oklab,var(--ml-sky-800) 32%,var(--ml-gray-500));
+:root:is([data-theme="dark"],[data-theme="neon"]) .rv{--rv-board:color-mix(in oklab,var(--ml-sky-800) 32%,var(--ml-gray-500));
   --rv-line:color-mix(in oklab,var(--rv-board) 62%,var(--ml-gray-950))}
 .rv [data-p="1"]{--dc:var(--rv-dark);--rim:color-mix(in oklab,var(--rv-dark) 62%,var(--ml-gray-400))}
 .rv [data-p="2"]{--dc:var(--rv-light);--rim:color-mix(in oklab,var(--rv-light) 72%,var(--ml-gray-500))}

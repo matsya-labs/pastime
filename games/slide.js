@@ -52,8 +52,8 @@ const CSS = `
   box-shadow:inset 0 1px 3px var(--ml-shadow);border:1px solid var(--line)}
 @media (prefers-color-scheme: dark){:root:where(:not([data-theme="light"])) .sl-board{background:color-mix(in oklab,var(--page) 70%,var(--track))}
   :root:where(:not([data-theme="light"])) .sl-t:not(.ok) .sl-f{background:color-mix(in oklab,var(--ink) 6%,var(--surface))}}
-:root[data-theme="dark"] .sl-board{background:color-mix(in oklab,var(--page) 70%,var(--track))}
-:root[data-theme="dark"] .sl-t:not(.ok) .sl-f{background:color-mix(in oklab,var(--ink) 6%,var(--surface))}
+:root:is([data-theme="dark"],[data-theme="neon"]) .sl-board{background:color-mix(in oklab,var(--page) 70%,var(--track))}
+:root:is([data-theme="dark"],[data-theme="neon"]) .sl-t:not(.ok) .sl-f{background:color-mix(in oklab,var(--ink) 6%,var(--surface))}
 .sl-in{position:absolute;inset:5px}
 .sl-t{position:absolute;left:0;top:0;width:calc(100% / var(--n));height:calc(100% / var(--n));padding:3px;border:0;background:none;
   transform:translate(calc(var(--c) * 100%),calc(var(--r) * 100%));transition:transform .12s ease-out;

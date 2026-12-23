@@ -1,12 +1,16 @@
 // Pastime shell: the game menu, routing, the dialog, the toast and the small API every game gets.
 // Games live in games/<id>.js and export mount(root, api); see README.md "Game contract".
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
 const NS = 'pastime';
 
 const svg = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
-// slot = Matsya category colour (--ml-cat-N) of the game's tile. group: 'solo' or 'two' (menu section).
+// slot = Matsya category colour (--ml-cat-N) of the game's tile. group: 'arcade', 'solo' or 'two' (menu section).
 export const GAMES = [
+  {id: 'bricks', group: 'arcade', title: 'Bricks', blurb: 'Bounce the ball, clear the wall. Eight walls, falling extras.', slot: 2,
+    glyph: svg('<rect x="3" y="4" width="8" height="4" rx="1" fill="currentColor"/><rect x="13" y="4" width="8" height="4" rx="1"/><rect x="3" y="10" width="8" height="4" rx="1"/><circle cx="15.5" cy="14.5" r="1.7" fill="currentColor" stroke="none"/><path d="M8 20h8"/>')},
+  {id: 'race', group: 'arcade', title: 'Lane Race', blurb: 'Dodge the traffic on 2 or 3 lanes, like the old handhelds.', slot: 7,
+    glyph: svg('<path d="M3 3v18M21 3v18"/><g fill="currentColor" stroke="none"><path d="M10.4 6h3.2v3.2h-3.2zM7 9.4h3.2v3.2H7zM10.4 9.4h3.2v3.2h-3.2zM13.8 9.4H17v3.2h-3.2zM10.4 12.8h3.2V16h-3.2zM7 16.2h3.2v3.2H7zM13.8 16.2H17v3.2h-3.2z"/></g>')},
   {id: 'sudoku', group: 'solo', title: 'Sudoku', blurb: 'Fill the grid with 1 to 9. Four levels, pencil marks, hints.', slot: 3,
     glyph: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>')},
   {id: 'mines', group: 'solo', title: 'Mines', blurb: 'Clear the field by logic. The first tap is always safe.', slot: 5,
@@ -26,7 +30,7 @@ export const GAMES = [
   {id: 'xo', group: 'two', title: 'Tic-tac-toe', blurb: 'Three in a row on a small grid. Quick, for a visit.', slot: 10,
     glyph: svg('<path d="M4 4l7 7M11 4l-7 7"/><circle cx="16.5" cy="16.5" r="4"/>')},
 ];
-const GROUPS = [['solo', 'On your own'], ['two', 'Against the phone or a visitor']];
+const GROUPS = [['arcade', 'Arcade'], ['solo', 'On your own'], ['two', 'Against the phone or a visitor']];
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
@@ -103,11 +107,11 @@ function makeApi(game, root) {
     // End of a game: counts it in the stats, clears the saved game and shows the result.
     // Resolves 'again' or 'menu'.
     // count: false leaves the stats alone (e.g. two players on one phone).
-    finish: async ({won, title, text = '', again, count = true}) => {
+    finish: async ({won, title, text = '', again, count = true, icon = won ? '🎉' : '🙂'}) => {
       const st = load(game.id, 'stats', {played: 0, won: 0});
       if (count) { st.played++; if (won) st.won++; save(game.id, 'stats', st); }
       save(game.id, 'game', null);
-      const html = `<div class="result-big">${won ? '🎉' : '🙂'}</div>${text ? `<p class="center">${esc(text)}</p>` : ''}${count && st.played ? `<p class="center muted">Won ${st.won} of ${st.played}</p>` : ''}`;
+      const html = `<div class="result-big">${icon}</div>${text ? `<p class="center">${esc(text)}</p>` : ''}${count && st.played ? `<p class="center muted">Won ${st.won} of ${st.played}</p>` : ''}`;
       const v = await dialog({title, html, buttons: [{label: 'Games', value: 'menu'}, {label: 'Play again', value: 'again', primary: true, spacer: true}]});
       if (v === 'menu') history.back();
       else if (again) again();
@@ -133,7 +137,8 @@ function renderHome() {
   const tile = (g) => {
     const st = load(g.id, 'stats');
     const resume = load(g.id, 'game') != null;
-    const line = st && st.played ? `Won ${st.won} of ${st.played}` : 'New';
+    const best = g.group === 'arcade' ? Math.max(0, ...Object.values(load(g.id, 'best') || {})) : 0;
+    const line = best ? `Best ${best}` : st && st.played ? `Won ${st.won} of ${st.played}` : 'New';
     return `<li><button type="button" class="tile" data-id="${g.id}" style="--tile:var(--ml-cat-${g.slot})">
       <span class="tile-ic">${g.glyph}</span>
       <span class="tile-tx"><b>${esc(g.title)}</b><small>${esc(g.blurb)}</small>
@@ -141,7 +146,7 @@ function renderHome() {
     </button></li>`;
   };
   $('#home').innerHTML = `
-    <p class="lead">Small games that work without signal. Every move is saved, so you can stop any time.</p>
+    <p class="lead">Small games that work without signal. Every game is saved, so you can stop any time.</p>
     ${GROUPS.map(([gid, label]) => `<h2 class="section">${esc(label)}</h2>
     <ul class="tiles">${GAMES.filter((g) => g.group === gid).map(tile).join('')}</ul>`).join('')}
     <p class="foot">Pastime ${APP_VERSION} · works offline · no tracking</p>`;
@@ -185,20 +190,27 @@ function route() { const id = location.hash.slice(1); if (id) showGame(id); else
 window.addEventListener('popstate', () => { if ($('#dlg').open) closeDlg(null); route(); });
 $('#back').onclick = () => history.back();
 
-/* ---------- theme: system, light, dark ---------- */
-const THEMES = ['system', 'light', 'dark'];
+/* ---------- theme: system, light, dark (the Matsya theme) and neon ---------- */
+const THEMES = ['system', 'light', 'dark', 'neon'];
 const THEME_ICON = {
   system: svg('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'),
   light: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
   dark: svg('<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>'),
+  neon: svg('<path d="M13 2 5 13.5h6L10 22l9-12.5h-6.5z" fill="currentColor" fill-opacity=".3"/>'),
 };
 function applyTheme(t) {
   if (t === 'system') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.dataset.theme = t;
+  // The phone's status bar follows the page: the page colour for a picked theme, else the two from index.html.
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
+    m.dataset.own ??= m.content;
+    m.content = t === 'system' ? m.dataset.own : getComputedStyle(document.body).backgroundColor;
+  });
   $('#theme').innerHTML = THEME_ICON[t];
   $('#theme').setAttribute('aria-label', `Theme: ${t}. Tap to change`);
 }
 let theme = load('app', 'theme', 'system');
+if (!THEMES.includes(theme)) theme = 'system';
 applyTheme(theme);
 $('#theme').onclick = () => {
   theme = THEMES[(THEMES.indexOf(theme) + 1) % THEMES.length];

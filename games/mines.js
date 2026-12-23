@@ -51,7 +51,7 @@ const CSS = `
     --hid:color-mix(in oklab,var(--accent) 16%,var(--track));--hid-hi:color-mix(in oklab,var(--accent) 30%,var(--track));
     --hid-lo:color-mix(in oklab,var(--page) 70%,var(--track));--hid-hover:color-mix(in oklab,var(--accent) 24%,var(--track))}
 }
-:root[data-theme="dark"] .mb{--n1:var(--ml-sky-300);--n2:var(--ml-emerald-300);--n3:var(--ml-red-300);
+:root:is([data-theme="dark"],[data-theme="neon"]) .mb{--n1:var(--ml-sky-300);--n2:var(--ml-emerald-300);--n3:var(--ml-red-300);
   --n4:var(--ml-violet-300);--n5:var(--ml-amber-300);--n6:var(--ml-violet-200);
   --hid:color-mix(in oklab,var(--accent) 16%,var(--track));--hid-hi:color-mix(in oklab,var(--accent) 30%,var(--track));
   --hid-lo:color-mix(in oklab,var(--page) 70%,var(--track));--hid-hover:color-mix(in oklab,var(--accent) 24%,var(--track))}
